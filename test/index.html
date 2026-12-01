@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="在浏览器中观察四个脊柱段的估算节点，以及腰部和脊柱的弯曲角度。" />
+    <meta name="theme-color" content="#f6f5fb" />
+    <title>人体姿态识别 · Spine Buddies</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="page-width header-content">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Spine Buddies</span>
+        </div>
+        <span class="local-label"><span class="icon icon-lock" aria-hidden="true"></span>浏览器本地运行</span>
+      </div>
+    </header>
+
+    <main class="page-width">
+      <div class="intro">
+        <h1>人体姿态识别</h1>
+        <p>移动身体，观察脊柱轮廓和弯曲角度。</p>
+      </div>
+
+      <div class="workspace">
+        <section class="panel preview" aria-labelledby="preview-title">
+          <div class="panel-header preview-header">
+            <h2 id="preview-title">姿态预览</h2>
+            <div class="source-controls" role="group" aria-label="画面来源">
+              <button id="sample-button" type="button" aria-pressed="true">
+                <span class="icon icon-photo" aria-hidden="true"></span>示例图片
+              </button>
+              <button id="camera-button" type="button" aria-pressed="false">
+                <span class="icon icon-camera" aria-hidden="true"></span><span id="camera-label">开启摄像头</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="stage" class="stage">
+            <img id="sample" alt="一人面对镜头单腿站立，双手合十" />
+            <video id="video" muted autoplay playsinline hidden aria-label="摄像头画面"></video>
+            <canvas id="overlay" aria-hidden="true"></canvas>
+            <div class="stage-status" aria-hidden="true">
+              <span id="stage-indicator" class="status-dot"></span>
+              <span id="source-label">示例图片</span>
+            </div>
+            <span class="frame-corner frame-corner-tl" aria-hidden="true"></span>
+            <span class="frame-corner frame-corner-tr" aria-hidden="true"></span>
+            <span class="frame-corner frame-corner-bl" aria-hidden="true"></span>
+            <span class="frame-corner frame-corner-br" aria-hidden="true"></span>
+          </div>
+
+          <div class="preview-footer">
+            <div class="legend" aria-label="标注图例">
+              <span><i class="joint-swatch" aria-hidden="true"></i>骨架关键点</span>
+              <span><i class="spine-swatch" aria-hidden="true"></i>估算脊柱轮廓</span>
+            </div>
+            <div class="toggles">
+              <label class="toggle"><input id="overlay-toggle" type="checkbox" checked /><span>骨架标注</span></label>
+              <label class="toggle"><input id="mirror-toggle" type="checkbox" checked disabled /><span>镜像画面</span></label>
+            </div>
+          </div>
+        </section>
+
+        <aside class="sidebar" aria-label="识别数据和使用提示">
+          <section class="panel readings" aria-labelledby="readings-title">
+            <div class="panel-header readings-header">
+              <h2 id="readings-title">识别数据</h2>
+              <div id="status-pill" class="status-pill" data-state="loading" role="status">
+                <span class="status-dot" aria-hidden="true"></span><span id="tracking-status">加载模型</span>
+              </div>
+            </div>
+            <dl class="measurements">
+              <div class="measurement">
+                <dt>腰部弯曲估算</dt>
+                <dd><span id="lumbar-bend">—</span><span class="unit" hidden>°</span></dd>
+              </div>
+              <div class="measurement">
+                <dt>脊柱弯曲估算</dt>
+                <dd><span id="spine-bend">—</span><span class="unit" hidden>°</span></dd>
+              </div>
+              <div class="measurement">
+                <dt>可见关键点</dt>
+                <dd><span id="joint-count">—</span><span class="unit"> / 33</span></dd>
+              </div>
+              <div class="measurement">
+                <dt>躯干倾角</dt>
+                <dd>
+                  <span id="torso-angle">—</span><span class="unit" hidden>°</span>
+                  <span class="metric-description">肩髋连线与画面竖直方向的夹角</span>
+                </dd>
+              </div>
+            </dl>
+            <p id="status-detail" class="status-detail" aria-live="polite" hidden></p>
+          </section>
+
+          <section class="guide" aria-labelledby="guide-title">
+            <div class="guide-icon" aria-hidden="true"><span class="icon icon-info">i</span></div>
+            <div>
+              <h2 id="guide-title">试试实时识别</h2>
+              <p>让头、肩、髋和双膝进入画面，试着轻轻侧弯或前屈，观察角度变化。</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="page-footer">
+        <span>MediaPipe Pose Landmarker Lite</span>
+      </footer>
+    </main>
+    <script type="module" src="/src/test/main.ts"></script>
+  </body>
+</html>
