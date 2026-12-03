@@ -20,6 +20,14 @@ pnpm preview
 
 开发服务和构建预览使用相同的页面路径，无效的页面路径返回 404。参考版可通过 `/references/spine_opera_motion.html` 打开。
 
+## 部署到 GitHub Pages
+
+1. 在 GitHub 仓库的 **Settings → Pages → Build and deployment** 中，将 **Source** 设为 **GitHub Actions**。 [GitHub Pages 设置说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-with-a-custom-github-actions-workflow)
+2. 将 [部署工作流](.github/workflows/deploy-pages.yml) 提交并推送到 `main`。工作流会运行 `pnpm build` 并发布 `dist/`。
+3. 在 **Actions** 中查看 **Deploy to GitHub Pages** 的运行结果，打开部署任务给出的站点地址。站点首页是小游戏，地址后加 `test/` 可进入姿态识别测试页。
+
+项目使用相对资源路径，JavaScript、样式、MediaPipe WASM 和模型文件会从发布站点的仓库子路径加载。
+
 ## Spine Opera
 
 运行 `pnpm dev` 后打开 [Spine Opera](http://localhost:46105/)。页面迁移自 [参考 HTML](references/spine_opera_motion.html)，入口为根目录的 `index.html`，交互、舞台、摄像头和音频分别由 `src/main.ts`、`src/stage.ts`、`src/camera.ts` 和 `src/audio.ts` 负责。
