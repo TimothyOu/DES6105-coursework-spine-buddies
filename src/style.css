@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Dymon ShouXieTi";
+  src: url("./assets/Dymon-ShouXieTi.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
   --page-width: min(94%, 84rem);
@@ -38,8 +46,9 @@ header {
 h1 {
   margin: 4px 0 0;
   color: #6e284b;
+  font-family: "Dymon ShouXieTi", var(--round-font);
   font-size: clamp(27px, 5vw, 58px);
-  font-weight: 900;
+  font-weight: 400;
   letter-spacing: 0.025em;
   line-height: 1;
 }
@@ -122,9 +131,9 @@ main {
   margin: 0 auto;
   padding: clamp(18px, 2.8vw, 36px);
   overflow: hidden;
-  border: 5px solid #fffaf8;
   border-radius: clamp(22px, 3vw, 38px);
-  background: #ffd1d5;
+  background: #fbd1d1;
+  border: 6px solid #fffaf8;
   box-shadow: 0 10px 32px #9d45662b;
 }
 
@@ -533,7 +542,6 @@ footer {
     height: clamp(35.5rem, 76svh, 42.5rem);
     gap: 8px;
     padding: 10px;
-    border-width: 4px;
   }
 
   #cue,

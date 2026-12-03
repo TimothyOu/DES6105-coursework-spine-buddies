@@ -8,7 +8,7 @@ import { createGiraffe } from './animals/giraffe';
 import { disposeAnimalGradient } from './animals/mesh';
 import { createRay } from './animals/ray';
 import { createSloth } from './animals/sloth';
-import stageBackdropUrl from './assets/stage-garden.webp';
+import stageBackdropUrl from './assets/stage-landscape.svg';
 
 const STACK_HEIGHTS = [1.55, 1.95, 1.65, 1.05] as const;
 const STACK_ORDER = [3, 2, 1, 0] as const;
@@ -19,7 +19,7 @@ function material(color: THREE.ColorRepresentation) {
 
 export function createStage(host: HTMLElement) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#ffd5d2');
+  scene.background = new THREE.Color('#fbd1d1');
 
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
   let disposed = false;
@@ -35,10 +35,8 @@ export function createStage(host: HTMLElement) {
     if (!image?.naturalWidth || !image.naturalHeight) return;
 
     const imageAspect = image.naturalWidth / image.naturalHeight;
-    const width = Math.min(1, camera.aspect / imageAspect);
-    const height = Math.min(1, imageAspect / camera.aspect);
-    backdrop.repeat.set(width, height);
-    backdrop.offset.set((1 - width) / 2, (1 - height) * 0.32);
+    // Fit the full width and extend the sky upward on taller stages.
+    backdrop.repeat.set(1, imageAspect / camera.aspect);
   }
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });

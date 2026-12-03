@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     width="1600" height="685" viewBox="0 0 1600 685">
+  <defs>
+    <linearGradient id="sky-color" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0.1" stop-color="#fbd1d1"/>
+      <stop offset="0.7" stop-color="#ffdcda"/>
+      <stop offset="1" stop-color="#fbd5d4"/>
+    </linearGradient>
+    <radialGradient id="sky-glow">
+      <stop stop-color="#ffebe5" stop-opacity="0.62"/>
+      <stop offset="1" stop-color="#ffebe5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="distant-hill-color" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f9c6c8"/>
+      <stop offset="1" stop-color="#ffd6d3"/>
+    </linearGradient>
+    <linearGradient id="middle-hill-color" x1="0" y1="1" x2="1" y2="0" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fac1c4"/>
+      <stop offset="1" stop-color="#fbc9c9"/>
+    </linearGradient>
+    <linearGradient id="foreground-hill-color" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f8bdc1"/>
+      <stop offset="1" stop-color="#fac9c8"/>
+    </linearGradient>
+    <linearGradient id="foliage-color" x1="0" y1="0" x2="0.7" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#aed365"/>
+      <stop offset="1" stop-color="#a4ca57"/>
+    </linearGradient>
+    <linearGradient id="blossom-color" x1="0" y1="0" x2="0.7" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#ffb2b3"/>
+      <stop offset="1" stop-color="#f7a0a8"/>
+    </linearGradient>
+  </defs>
+
+  <g id="sky" inkscape:groupmode="layer" inkscape:label="Sky">
+    <rect width="1600" height="685" fill="url(#sky-color)"/>
+    <ellipse cx="806" cy="351" rx="797" ry="328" fill="url(#sky-glow)"/>
+  </g>
+
+  <g id="clouds" inkscape:groupmode="layer" inkscape:label="Clouds" fill="#fff2e9" opacity="0.49">
+    <path d="M 120,200 C 70,200 38,181 42,146 C 45,107 97,77 146,91
+             C 163,50 203,24 248,24 C 311,24 366,71 353,126
+             C 389,108 430,128 442,158 C 455,185 433,200 407,200 Z"/>
+    <path d="M 1349,340 C 1319,340 1297,327 1301,303 C 1306,267 1356,230 1401,243
+             C 1420,196 1460,173 1503,173 C 1546,173 1581,200 1594,235
+             C 1618,222 1655,241 1666,270 C 1680,306 1647,340 1606,340 Z"/>
+  </g>
+
+  <g id="distant-hills" inkscape:groupmode="layer" inkscape:label="Distant hills" fill="url(#distant-hill-color)">
+    <path d="M 0,542 C 105,456 202,364 320,339 C 465,310 597,344 670,456
+             C 713,516 747,563 800,685 H 0 Z"/>
+    <path d="M 851,685 C 928,569 995,460 1115,416 C 1213,379 1316,390 1388,430
+             C 1451,340 1520,290 1612,298 V 685 Z"/>
+  </g>
+
+  <g id="left-plants" inkscape:groupmode="layer" inkscape:label="Left leaves and daisy">
+    <path fill="url(#foliage-color)" d="M 0,247 C 17,251 33,265 42,277
+             C 38,229 63,168 100,160 C 131,153 148,179 140,215
+             C 136,235 130,258 122,288 C 149,249 200,227 224,252
+             C 255,283 215,321 188,363 C 230,340 268,340 292,367
+             C 321,398 312,434 292,460 L 0,460 Z"/>
+    <path d="M 79,344 C 81,298 87,256 99,215" fill="none" stroke="#8fba52" stroke-opacity="0.7"
+          stroke-width="7" stroke-linecap="round"/>
+    <path d="M 102,399 C 103,365 109,340 123,303" fill="none" stroke="#6dae51"
+          stroke-width="12" stroke-linecap="round"/>
+    <path fill="#95bf53" d="M 0,312 C 38,326 61,363 69,404
+             C 95,370 152,348 162,403 C 191,369 241,380 248,427 L 0,456 Z"/>
+    <path fill="#fff7e4" d="M 109,278 C 108,263 124,255 136,262 C 143,266 147,274 145,283
+             C 158,279 169,289 168,301 C 167,310 160,316 150,315 C 159,327 150,340 139,340
+             C 129,341 123,336 119,329 C 112,339 99,339 93,331 C 88,325 88,315 94,309
+             C 81,305 77,294 84,284 C 90,275 100,272 109,278 Z"/>
+    <circle cx="124" cy="301" r="13.5" fill="#ffd66c"/>
+  </g>
+
+  <g id="middle-hill" inkscape:groupmode="layer" inkscape:label="Middle hill">
+    <path fill="url(#middle-hill-color)" d="M 0,418 C 151,400 312,431 439,456
+             C 551,416 697,443 812,500 C 972,508 1164,558 1268,685 H 0 Z"/>
+  </g>
+
+  <g id="foreground-hill" inkscape:groupmode="layer" inkscape:label="Foreground hill">
+    <path fill="url(#foreground-hill-color)" d="M 199,685 C 387,555 636,503 849,497
+             C 1154,486 1404,552 1600,685 Z"/>
+  </g>
+
+  <g id="right-plants" inkscape:groupmode="layer" inkscape:label="Right leaves and blossoms">
+    <g fill="none" stroke="#69aa50" stroke-linecap="round">
+      <path d="M 1474,614 C 1478,554 1486,506 1512,446" stroke-width="19"/>
+      <path d="M 1476,616 C 1462,565 1449,528 1421,496" stroke-width="16"/>
+    </g>
+    <g fill="url(#blossom-color)">
+      <ellipse cx="1511" cy="445" rx="47" ry="44" transform="rotate(12 1511 445)"/>
+      <ellipse cx="1420" cy="496" rx="37" ry="34" transform="rotate(-14 1420 496)"/>
+    </g>
+    <g fill="#ffd3cd" opacity="0.58">
+      <path d="M 1515,402 C 1531,403 1543,412 1552,425 C 1547,434 1533,433 1524,427
+               C 1515,421 1508,409 1515,402 Z"/>
+      <path d="M 1384,490 C 1391,471 1413,458 1433,463 C 1438,472 1424,486 1409,482
+               C 1403,494 1390,498 1384,490 Z"/>
+    </g>
+    <path fill="url(#foliage-color)" d="M 1211,685 C 1187,674 1177,650 1188,630
+             C 1203,601 1250,599 1292,626 C 1271,600 1257,573 1267,545
+             C 1279,511 1314,508 1344,525 C 1382,546 1406,582 1411,617
+             C 1438,574 1479,563 1509,575 C 1529,523 1559,487 1600,472 V 685 Z"/>
+    <path d="M 1327,566 C 1352,584 1372,615 1382,649" fill="none" stroke="#90ba50"
+          stroke-opacity="0.7" stroke-width="8" stroke-linecap="round"/>
+    <path fill="#95bf53" d="M 1250,685 C 1233,652 1260,626 1290,634
+             C 1321,640 1340,658 1364,685 Z
+             M 1410,685 C 1449,612 1502,596 1529,648 C 1540,586 1571,543 1600,523 V 685 Z"/>
+  </g>
+</svg>
