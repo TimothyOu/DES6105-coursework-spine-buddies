@@ -5,22 +5,22 @@ import './style.css';
 
 const PARTS = [
   {
-    name: '颈椎 C1–C7', color: '#c8d985', trackColor: '#b0bb87',
+    name: '颈椎 C1–C7', color: '#78a95f', trackColor: '#3c632d',
     instrument: '颈椎 · 树懒', track: '01 树懒 · 颈椎 7节 · 旋律',
     note: '♪', cue: '树懒（颈椎）唱起高音旋律',
   },
   {
-    name: '胸椎 T1–T12', color: '#f0b35b', trackColor: '#d0b16c',
+    name: '胸椎 T1–T12', color: '#d99043', trackColor: '#874c18',
     instrument: '胸椎 · 长颈鹿', track: '02 长颈鹿 · 胸椎 12节 · 节奏',
     note: '♫', cue: '长颈鹿（胸椎）奏响节奏',
   },
   {
-    name: '腰椎 L1–L5', color: '#7ed0d8', trackColor: '#91a9a8',
+    name: '腰椎 L1–L5', color: '#5a9cbd', trackColor: '#2b647d',
     instrument: '腰椎 · 大象', track: '03 大象 · 腰椎 5节 · 低音',
     note: '♩', cue: '大象（腰椎）加入低音声部',
   },
   {
-    name: '骶骨 S1–S5', color: '#c9a0e8', trackColor: '#b5a0bf',
+    name: '骶骨 S1–S5', color: '#ad80c6', trackColor: '#754990',
     instrument: '骶骨 · 鳐鱼', track: '04 鳐鱼 · 骶骨 5节融合 · 鼓点',
     note: '♬', cue: '鳐鱼（骶骨）打出基础节拍',
   },
@@ -119,6 +119,7 @@ function createVoiceView(index: PartIndex) {
   const row = document.createElement('div');
   row.className = 'motion-row';
   row.style.setProperty('--voice-color', part.color);
+  row.style.setProperty('--voice-ink', part.trackColor);
   row.innerHTML = `<span class="motion-name">${part.name}</span><div class="motion-bar"><i></i></div><span>—</span>`;
   motionRows.append(row);
 

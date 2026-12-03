@@ -8,21 +8,38 @@ import { createGiraffe } from './animals/giraffe';
 import { disposeAnimalGradient } from './animals/mesh';
 import { createRay } from './animals/ray';
 import { createSloth } from './animals/sloth';
+import stageBackdropUrl from './assets/stage-garden.webp';
 
 const STACK_HEIGHTS = [1.55, 1.95, 1.65, 1.05] as const;
 const STACK_ORDER = [3, 2, 1, 0] as const;
 
 function material(color: THREE.ColorRepresentation) {
-  return new THREE.MeshStandardMaterial({ color, roughness: 1 });
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.85 });
 }
 
 export function createStage(host: HTMLElement) {
   const scene = new THREE.Scene();
-  // OutputPass tone-maps the background along with the scene.
-  scene.background = new THREE.Color('#3f3e3a');
-  scene.fog = new THREE.Fog('#25231b', 20, 40);
+  scene.background = new THREE.Color('#ffd5d2');
 
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  let disposed = false;
+  const backdrop = new THREE.TextureLoader().load(stageBackdropUrl, () => {
+    if (disposed) return;
+    scene.background = backdrop;
+    fitBackdrop();
+  });
+  backdrop.colorSpace = THREE.SRGBColorSpace;
+
+  function fitBackdrop() {
+    const image = backdrop.image as HTMLImageElement | undefined;
+    if (!image?.naturalWidth || !image.naturalHeight) return;
+
+    const imageAspect = image.naturalWidth / image.naturalHeight;
+    const width = Math.min(1, camera.aspect / imageAspect);
+    const height = Math.min(1, imageAspect / camera.aspect);
+    backdrop.repeat.set(width, height);
+    backdrop.offset.set((1 - width) / 2, (1 - height) * 0.32);
+  }
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -31,7 +48,7 @@ export function createStage(host: HTMLElement) {
   renderer.toneMapping = THREE.NeutralToneMapping;
   host.appendChild(renderer.domElement);
 
-  scene.add(new THREE.HemisphereLight(0xfff4ea, 0x837694, 1.15));
+  scene.add(new THREE.HemisphereLight(0xfff4ea, 0xa88098, 1.15));
   const light = new THREE.DirectionalLight(0xffeee1, 2.2);
   light.position.set(-4, 8, 6);
   light.castShadow = true;
@@ -44,36 +61,42 @@ export function createStage(host: HTMLElement) {
   fill.position.set(5, 3, 5);
   scene.add(fill);
 
-  const rim = new THREE.DirectionalLight(0xffdec1, 0.65);
+  const rim = new THREE.DirectionalLight(0xffe7df, 0.65);
   rim.position.set(2, 7, -4);
   scene.add(rim);
 
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(12, 80), material('#80613e'));
-  floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
-  scene.add(floor);
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(22, 22),
+    new THREE.ShadowMaterial({ color: '#a25274', opacity: 0.19 }),
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
 
-  const podium = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.8, 0.22, 32), material('#d9ad86'));
-  podium.position.y = 0.11;
-  podium.receiveShadow = true;
-  scene.add(podium);
+  const podium = new THREE.Mesh(
+    new THREE.LatheGeometry([
+      new THREE.Vector2(0, 0),
+      new THREE.Vector2(1.56, 0),
+      new THREE.Vector2(1.72, 0.03),
+      new THREE.Vector2(1.78, 0.085),
+      new THREE.Vector2(1.77, 0.13),
+      new THREE.Vector2(1.69, 0.178),
+      new THREE.Vector2(0, 0.178),
+    ], 64),
+    material('#ed88a6'),
+  );
+  podium.castShadow = true;
+
+  const podiumTop = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.59, 1.65, 0.06, 64),
+    material('#ffdbcd'),
+  );
+  podiumTop.position.y = 0.19;
+  podiumTop.receiveShadow = true;
+  scene.add(podium, podiumTop);
 
   const animals = [createSloth(), createGiraffe(), createElephant(), createRay()] as const;
-  animals.forEach((animal, index) => {
-    const spotlightTarget = new THREE.Group();
-    spotlightTarget.add(animal);
-
-    const spotlight = new THREE.SpotLight(0xffd894, 45, 20, 0.31, 0.65, 2);
-    spotlight.position.set((index - 1.5) * 3.15, 7, 2);
-    spotlight.target = spotlightTarget;
-
-    const panel = new THREE.Mesh(
-      new THREE.BoxGeometry(3.1, 8, 0.15),
-      material(index % 2 ? '#33291f' : '#3b3023'),
-    );
-    panel.position.set((index - 1.5) * 3.15, 3.8, -3);
-    scene.add(spotlightTarget, spotlight, panel);
-  });
+  scene.add(...animals);
 
   const composer = new EffectComposer(renderer);
   const outline = new OutlinePass(new THREE.Vector2(), scene, camera, [...animals]);
@@ -97,6 +120,7 @@ export function createStage(host: HTMLElement) {
     camera.position.set(0, centerY + 1.55, 15);
     camera.lookAt(0, centerY, 0);
     camera.updateProjectionMatrix();
+    fitBackdrop();
     renderer.setSize(clientWidth, clientHeight);
     composer.setSize(clientWidth, clientHeight);
   };
@@ -130,6 +154,7 @@ export function createStage(host: HTMLElement) {
       rotation = (rotation + Math.PI) % (2 * Math.PI);
     },
     dispose() {
+      disposed = true;
       window.removeEventListener('resize', resize);
       for (const pass of composer.passes) pass.dispose();
       composer.dispose();
@@ -139,6 +164,7 @@ export function createStage(host: HTMLElement) {
         const materials = Array.isArray(object.material) ? object.material : [object.material];
         for (const existingMaterial of materials) existingMaterial.dispose();
       });
+      backdrop.dispose();
       disposeAnimalGradient();
       light.shadow.dispose();
       renderer.dispose();
