@@ -21,7 +21,7 @@ function faceMask() {
   return shape;
 }
 
-export function createSloth(): THREE.Group {
+export function createSloth({ sleepingEyes = false } = {}): THREE.Group {
   const group = new THREE.Group();
   group.name = 'Sloth';
 
@@ -40,7 +40,7 @@ export function createSloth(): THREE.Group {
 
   profile(group, MASK, faceMask(), 0.355, 0.048, 0.031);
   for (const side of [-1, 1] as const) {
-    eye(group, side * 0.235, -0.021, 0.413, 0.041);
+    eye(group, side * 0.235, -0.021, 0.413, 0.041, sleepingEyes);
   }
   oval(group, NOSE, [0, -0.014, 0.418], [0.112, 0.07, 0.067]);
   smile(group, 0, -0.115, 0.419, 0.115);

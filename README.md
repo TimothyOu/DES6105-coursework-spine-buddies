@@ -9,7 +9,7 @@ pnpm install
 pnpm dev
 ```
 
-打开 Vite 终端显示的地址，当前配置为 `http://localhost:46105/`。根路径进入动物小游戏，`/test/` 进入人体姿态识别测试页。摄像头需要浏览器授权，页面应通过 localhost 或 HTTPS 访问。
+打开 Vite 终端显示的地址，当前配置为 `http://localhost:46105/`。根路径的游戏舞台先显示开始界面，点击舞台即可进入演奏。也可以先点击「开启摄像头」，授权后把任意一只手抬到肩膀上方进入演奏。`/test/` 进入人体姿态识别测试页。摄像头需要通过 localhost 或 HTTPS 访问。
 
 ```sh
 pnpm build
@@ -30,9 +30,11 @@ pnpm preview
 
 ## Spine Opera
 
-运行 `pnpm dev` 后打开 [Spine Opera](http://localhost:46105/)。页面迁移自 [参考 HTML](references/spine_opera_motion.html)，入口为根目录的 `index.html`，交互、舞台、摄像头和音频分别由 `src/main.ts`、`src/stage.ts`、`src/camera.ts` 和 `src/audio.ts` 负责。
+运行 `pnpm dev` 后打开 [Spine Opera](http://localhost:46105/)。`src/main.ts` 将 `#area-game`、`#area-side` 和 `#area-debug` 传给场景。开始场景位于 `src/scenes/start/index.ts`，从 [参考 HTML](references/spine_opera_motion.html) 迁移的演奏场景位于 `src/scenes/performance/index.ts`。进入演奏后，实时数据出现在侧栏，调试控件随之启用。摄像头画面和姿态叠层显示在 `#camera-preview`，退出演奏时会关闭摄像头。
 
-可以拖动弯曲和伸缩滑块，使用按钮或数字键 1–4 演奏，也可以开启摄像头，用身体动作驱动四个声部。知识冒险支持点击、左右方向键和抬手选择。平衡指针反映舞台中动物脊柱的偏移量。
+进入演奏时，四只动物都在沉睡。开启摄像头后，面向镜头做动作。点头唤醒树懒，扩胸唤醒长颈鹿，扭腰唤醒大象，微蹲或重心转移唤醒鳐鱼。唤醒判定观察最近约半秒内的变化，例如微蹲时的骨盆下降和扭腰时的肩髋相对转角变化。唤醒的动物会响应体感演奏。侧栏的「唤醒阈值」显示近期测算值、判定状态和可调阈值。
+
+也可以使用弯曲和伸缩滑块、演奏按钮或数字键 1–4 调试。知识冒险支持点击、左右方向键和抬手选择。平衡指针反映舞台中动物脊柱的偏移量。
 
 舞台使用项目的 npm 依赖 `three`。姿态识别通过 npm 别名 `spine-opera-mediapipe` 使用原稿的 `@mediapipe/tasks-vision@0.10.22-rc.20250304`，WASM 和模型随页面构建。声音使用浏览器 Web Audio。
 

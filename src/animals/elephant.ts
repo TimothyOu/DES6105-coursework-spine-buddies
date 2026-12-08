@@ -19,13 +19,13 @@ function earOutline(side: -1 | 1) {
   return ear;
 }
 
-export function createElephant(): Group {
+export function createElephant({ sleepingEyes = false } = {}): Group {
   const elephant = new Group();
   rounded(elephant, BODY, [0, 0.045, 0], [1.23, 1.14, 0.81], 0.29);
 
   for (const side of SIDES) {
     profile(elephant, EAR, earOutline(side), 0.16, 0.13, 0.078);
-    eye(elephant, side * 0.235, 0.085, 0.403, 0.041);
+    eye(elephant, side * 0.235, 0.085, 0.403, 0.041, sleepingEyes);
 
     for (const facing of SIDES) {
       rounded(elephant, BODY, [side * 0.275, -0.548, facing * 0.225], [0.27, 0.204, 0.285], 0.084);

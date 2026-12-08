@@ -31,7 +31,7 @@ function addSpot(
   spot.rotation.z = rotation;
 }
 
-export function createGiraffe(): THREE.Group {
+export function createGiraffe({ sleepingEyes = false } = {}): THREE.Group {
   const group = new THREE.Group();
   group.name = 'Giraffe';
 
@@ -50,7 +50,7 @@ export function createGiraffe(): THREE.Group {
 
   rounded(group, HEAD, [0, 0.29, 0.015], [0.72, 0.42, 0.56], 0.16);
   oval(group, MUZZLE, [0, 0.174, 0.282], [0.252, 0.106, 0.081]);
-  for (const side of SIDES) eye(group, side * 0.165, 0.302, 0.296, 0.043);
+  for (const side of SIDES) eye(group, side * 0.165, 0.302, 0.296, 0.043, sleepingEyes);
   smile(group, 0, 0.183, 0.360, 0.128);
 
   addSpot(group, -0.232, -0.164, 0.344, 0.232, 0.211, -0.26);

@@ -1,0 +1,21 @@
+<section id="motionPanel" aria-labelledby="motion-title">
+  <b id="motion-title">实时舞动数据 · MOTION → SOUND</b>
+  <div id="motionRows"></div>
+  <div class="motion-actions">
+    <button id="mute" type="button">静音</button>
+    <button id="recalibrate-camera" type="button" disabled>重新校准</button>
+  </div>
+</section>
+<details id="wake-thresholds">
+  <summary>唤醒阈值</summary>
+  <p class="wake-threshold-hint">实测值显示最近约半秒内的动作变化。百分比按躯干长度折算。</p>
+  <p id="wake-measurement-status" class="wake-threshold-message">开启摄像头后显示实测值</p>
+  <div id="wake-threshold-fields"></div>
+  <button type="button" id="reset-wake-thresholds">恢复默认值</button>
+</details>
+<section id="balanceHUD" aria-labelledby="balance-title">
+  <small id="balance-title">HAND BALANCE / 手势平衡</small>
+  <div class="balance-scale"><i id="needle"></i></div>
+  <span id="balanceText">保持中央 · 0 秒</span>
+  <button id="resetBalance" type="button" disabled>重新平衡</button>
+</section>

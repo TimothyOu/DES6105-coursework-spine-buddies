@@ -26,10 +26,15 @@ interface MotionFrame {
   speed: VoiceValues;
 }
 
-interface CameraOptions {
+export interface CameraOptions {
   video: HTMLVideoElement;
   canvas: HTMLCanvasElement;
   setStatus(text: string): void;
+  onPose?(
+    points: readonly NormalizedLandmark[] | undefined,
+    timestamp: number,
+    world: readonly Landmark[] | undefined,
+  ): void;
   isQuizActive(): boolean;
   onQuizAnswer(choice: 0 | 1): void;
   onMotion(frame: MotionFrame): void;
@@ -245,7 +250,7 @@ function motionFrame(delta: Features, movement: Features, timeStep: number): Mot
 }
 
 export function createCamera(options: CameraOptions) {
-  const { video, canvas, setStatus, isQuizActive, onQuizAnswer, onMotion, onSilence, onDisconnect } = options;
+  const { video, canvas, setStatus, onPose, isQuizActive, onQuizAnswer, onMotion, onSilence, onDisconnect } = options;
   const context = canvas.getContext('2d');
   let detector: PoseLandmarker | null = null;
   let stream: MediaStream | null = null;
@@ -288,14 +293,19 @@ export function createCamera(options: CameraOptions) {
     lastVideoTime = video.currentTime;
     const result = detector.detectForVideo(video, timestamp);
     const points = result.landmarks[0];
+    const world = result.worldLandmarks[0];
     context?.clearRect(0, 0, canvas.width, canvas.height);
     if (points && context) drawBones(context, points);
+
+    const revision = session;
+    onPose?.(points, timestamp, world);
+    if (revision !== session) return;
 
     const anchors = points && bodyAnchors(points);
     if (!points || !anchors) {
       heldFrames = 0;
-      onSilence();
       setStatus(points ? '请保持头部、肩部与骨盆可见' : '请进入画面');
+      onSilence();
       return;
     }
 
@@ -303,6 +313,7 @@ export function createCamera(options: CameraOptions) {
     if (context) drawSpine(context, points, anchors);
     if (isQuizActive()) {
       onSilence();
+      if (revision !== session) return;
       const left = points[15];
       const right = points[16];
       const leftRaised = !!left && left.visibility > 0.5 && left.y < anchors.leftShoulder.y - 0.07;
@@ -313,23 +324,27 @@ export function createCamera(options: CameraOptions) {
     }
     heldFrames = 0;
 
-    const features = readFeatures(anchors, result.worldLandmarks[0]);
+    const features = readFeatures(anchors, world);
     baseline ??= features;
     const timeStep = Math.max(0.035, Math.min(0.25, (timestamp - previousTime) / 1000));
-    onMotion(motionFrame(
+    const frame = motionFrame(
       featureDifferences(features, baseline),
       featureDifferences(features, previous ?? features),
       timeStep,
-    ));
+    );
     previous = features;
     previousTime = timestamp;
+    onMotion(frame);
   }
 
   function track(timestamp: number) {
+    const revision = session;
+    frameId = null;
     try {
       drawFrame(timestamp);
-      frameId = requestAnimationFrame(track);
+      if (revision === session) frameId = requestAnimationFrame(track);
     } catch (error) {
+      if (revision !== session) return;
       console.error('Spine Opera pose detection failed.', error);
       stop();
       setStatus('识别中断');

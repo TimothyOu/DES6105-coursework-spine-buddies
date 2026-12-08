@@ -5,7 +5,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { createElephant } from './animals/elephant';
 import { createGiraffe } from './animals/giraffe';
-import { disposeAnimalGradient } from './animals/mesh';
+import { createWakeAnimation, disposeAnimalGradient } from './animals/mesh';
 import { createRay } from './animals/ray';
 import { createSloth } from './animals/sloth';
 import stageBackdropUrl from './assets/stage-landscape.svg';
@@ -93,7 +93,10 @@ export function createStage(host: HTMLElement) {
   podiumTop.receiveShadow = true;
   scene.add(podium, podiumTop);
 
-  const animals = [createSloth(), createGiraffe(), createElephant(), createRay()] as const;
+  const options = { sleepingEyes: true };
+  const animals = [createSloth(options), createGiraffe(options), createElephant(options), createRay(options)] as const;
+  const wakeAnimations = animals.map(createWakeAnimation);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   scene.add(...animals);
 
   const composer = new EffectComposer(renderer);
@@ -123,11 +126,14 @@ export function createStage(host: HTMLElement) {
     composer.setSize(clientWidth, clientHeight);
   };
   resize();
-  window.addEventListener('resize', resize);
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(host);
 
   let rotation = 0;
   return {
     render(flex: readonly number[], stretch: readonly number[], torsion: readonly number[]) {
+      const time = performance.now();
+      for (const animation of wakeAnimations) animation.update(time, reducedMotion.matches);
       let y = 0.23;
       let x = 0;
 
@@ -148,12 +154,15 @@ export function createStage(host: HTMLElement) {
       composer.render();
       return x;
     },
+    wake(index: number) {
+      wakeAnimations[index]?.wake();
+    },
     turn() {
       rotation = (rotation + Math.PI) % (2 * Math.PI);
     },
     dispose() {
       disposed = true;
-      window.removeEventListener('resize', resize);
+      resizeObserver.disconnect();
       for (const pass of composer.passes) pass.dispose();
       composer.dispose();
       scene.traverse((object) => {
@@ -166,6 +175,7 @@ export function createStage(host: HTMLElement) {
       disposeAnimalGradient();
       light.shadow.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       renderer.domElement.remove();
     },
   };

@@ -1,0 +1,320 @@
+.performance-scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  padding: clamp(18px, 2.8vw, 36px);
+}
+
+:where(.performance-scene) #back-to-start {
+  display: block;
+  min-height: 34px;
+  margin-top: 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+:where(.performance-scene) #quiz button {
+  border-color: transparent;
+  background: linear-gradient(170deg, #ba3964, var(--brand));
+  color: #fff;
+  box-shadow: 0 3px 0 #871638, inset 0 1px 0 #ffffff44;
+}
+
+:where(.performance-scene) #quiz button:hover:enabled {
+  background: var(--brand-hover);
+}
+
+:where(.performance-scene) #stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+:where(.performance-scene) #stage canvas {
+  display: block;
+}
+
+:where(.performance-scene) #cue,
+:where(.performance-scene) #quiz,
+.performance-side > :is(section, details) {
+  z-index: 1;
+  min-width: 0;
+  border: 2px solid #fff;
+  border-radius: 19px;
+  background: #fff9f5f2;
+  box-shadow: var(--panel-shadow);
+}
+
+:where(.performance-scene) #cue {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: start;
+  max-width: min(100%, 26rem);
+  padding: 12px 16px;
+  color: #69344f;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+:where(.performance-scene) #cue small {
+  margin-top: 3px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.performance-side {
+  display: grid;
+  gap: 12px;
+}
+
+.performance-side > :is(section, details) {
+  padding: 11px 13px;
+  font-size: 13px;
+}
+
+.performance-side #motion-title {
+  display: block;
+  color: #713650;
+  line-height: 1.25;
+}
+
+.performance-side .motion-row {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr) 3rem;
+  align-items: center;
+  gap: 2px 7px;
+  margin: 9px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.performance-side .motion-frequency,
+.performance-side .wake-state {
+  text-align: right;
+}
+
+.performance-side .wake-action {
+  grid-column: 1 / 3;
+}
+
+.performance-side :is(.wake-action, .wake-state) {
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.performance-side [data-awake="true"] .wake-state {
+  color: #366443;
+  font-weight: 700;
+}
+
+.performance-side .motion-bar {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #f4e1e8;
+}
+
+.performance-side .motion-bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--voice-color);
+  transition: width 100ms ease;
+}
+
+.performance-side .motion-name {
+  color: var(--voice-ink, var(--ink));
+  font-weight: 700;
+}
+
+.performance-side .motion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.performance-side .motion-actions button,
+.performance-side #resetBalance,
+.performance-side #reset-wake-thresholds {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.performance-side #wake-thresholds summary {
+  color: #713650;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.performance-side #wake-thresholds summary:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+.wake-threshold-hint {
+  margin: 7px 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.wake-threshold-message {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+#wake-threshold-fields {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.wake-threshold-item + .wake-threshold-item {
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+}
+
+.wake-threshold-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 6px;
+  align-items: baseline;
+  font-size: 12px;
+}
+
+.wake-threshold-field output {
+  color: #713650;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.wake-threshold-field input {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--brand);
+}
+
+.wake-reading {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 6px;
+  min-height: 2.7em;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.wake-reading-value,
+.wake-reading-threshold {
+  font-variant-numeric: tabular-nums;
+}
+
+.wake-reading-value {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.wake-reading-status {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.wake-reading-threshold {
+  grid-column: 1 / -1;
+}
+
+.wake-reading[data-status="matched"] {
+  color: #366443;
+}
+
+.performance-side #balanceHUD {
+  font-size: 14px;
+}
+
+.performance-side #balance-title {
+  font-weight: 800;
+}
+
+.performance-side .balance-scale {
+  position: relative;
+  height: 10px;
+  margin: 9px 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ef87a3, #ffd5a5 34%, #a6d59c 50%, #ffd5a5 66%, #ef87a3);
+}
+
+.performance-side #needle {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 4px;
+  height: 16px;
+  border: 1px solid #fff;
+  border-radius: 4px;
+  background: #81314f;
+}
+
+.performance-side #resetBalance {
+  display: block;
+  margin-top: 5px;
+}
+
+:where(.performance-scene) #quiz {
+  position: absolute;
+  z-index: 2;
+  right: 8%;
+  bottom: clamp(12px, 2.8vw, 34px);
+  left: 8%;
+  padding: 14px;
+  background: #fff9f5;
+  text-align: center;
+}
+
+:where(.performance-scene) #quiz button {
+  margin: 5px;
+}
+
+:where(.performance-scene) #feedback {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 650px) {
+  .performance-scene {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  :where(.performance-scene) #cue,
+  .performance-side > :is(section, details) {
+    border-radius: 14px;
+  }
+
+  :where(.performance-scene) #cue {
+    padding: 8px;
+    font-size: 12px;
+  }
+
+  :where(.performance-scene) #cue small {
+    font-size: 11px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .performance-side .motion-bar i {
+    transition: none;
+  }
+}

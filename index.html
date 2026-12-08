@@ -9,73 +9,61 @@
   <body>
     <header>
       <div>
-        <small>SPINE BUDDIES / 身体交响乐</small>
-        <h1>SPINE OPERA</h1>
+        <small>DES6105 | 具身可感知产品设计·课程作业</small>
+        <h1>SPINE BUDDIES 骨灵脊怪</h1>
       </div>
-      <button id="start" type="button">开启摄像头</button>
+      <div class="header-actions">
+        <button id="action-sidebar" type="button" aria-controls="sidebar" aria-expanded="true">隐藏侧栏</button>
+        <button id="action-camera" type="button" aria-controls="camera-preview" disabled>开启摄像头</button>
+      </div>
     </header>
 
-    <main>
-      <div id="stage"></div>
-      <div id="cue">
-        四段动物脊柱 · 连续形变演奏
-        <small id="move">低头抬头 / 展臂转体 / 扭腰侧倾 / 重心转移</small>
-      </div>
-      <div id="camera">
-        <video autoplay playsinline muted></video>
-        <canvas id="bones" width="640" height="480"></canvas>
-        <span id="status" role="status">摄像头未开启</span>
-      </div>
-      <div id="motionPanel">
-        <b>实时舞动数据 · MOTION → SOUND</b>
-        <div id="motionRows"></div>
-        <button id="mute" type="button">静音</button>
-      </div>
-      <div id="balanceHUD">
-        <small>HAND BALANCE / 手势平衡</small>
-        <div class="balance-scale"><i id="needle"></i></div>
-        <span id="balanceText">保持中央 · 0 秒</span>
-        <button id="resetBalance" type="button" disabled>重新平衡</button>
-      </div>
-      <div id="quiz" hidden>
-        <b id="question"></b>
-        <div id="answers"></div>
-        <div id="feedback" aria-live="polite"></div>
-      </div>
-    </main>
-
-    <section class="mix">
-      <h2>四段独立调音 / DRAG TO PLAY</h2>
-      <div id="sliders"></div>
-    </section>
-
-    <div id="controls">
-      <button type="button" data-play="0">1 · 树懒 / 颈椎 / 高音</button>
-      <button type="button" data-play="1">2 · 长颈鹿 / 胸椎 / 节奏</button>
-      <button type="button" data-play="2">3 · 大象 / 腰椎 / 低音</button>
-      <button type="button" data-play="3">4 · 鳐鱼 / 骶骨 / 鼓点</button>
-      <button id="turn" type="button">↻ 转身</button>
-      <button id="ask" type="button">知识冒险</button>
-      <button id="free" type="button">自由演奏</button>
-      <span id="score">音符 0 · 知识 0/5</span>
+    <div id="game-container">
+      <main id="area-game" aria-label="游戏舞台"></main>
+      <aside id="sidebar" aria-label="游戏侧栏">
+        <div id="camera-preview">
+          <video autoplay playsinline muted></video>
+          <canvas id="bones" width="640" height="480" aria-hidden="true"></canvas>
+          <span id="status" role="status">摄像头未开启</span>
+        </div>
+        <div id="area-side" role="region" aria-label="游戏侧栏面板" tabindex="0"></div>
+      </aside>
     </div>
 
-    <div class="animal-count">动物单元：颈椎 7 · 胸椎 12 · 腰椎 5 · 骶骨 5（整体联动）</div>
+    <div id="area-debug">
+      <section class="mix">
+        <h2>四段独立调音 / DRAG TO PLAY</h2>
+        <div id="sliders"></div>
+      </section>
 
-    <section class="mix">
-      <h2>THE SPINE PARTS / 四段脊柱声部</h2>
-      <div class="tracks" id="tracks"></div>
-      <h2>THE SCORE / 身体乐谱</h2>
-      <div class="scorepaper" id="musicpaper">𝄞　 ·　 ·　 ·　 ·</div>
-    </section>
+      <div id="controls">
+        <button type="button" data-play="0" disabled>1 · 树懒 / 颈椎 / 高音</button>
+        <button type="button" data-play="1" disabled>2 · 长颈鹿 / 胸椎 / 节奏</button>
+        <button type="button" data-play="2" disabled>3 · 大象 / 腰椎 / 低音</button>
+        <button type="button" data-play="3" disabled>4 · 鳐鱼 / 骶骨 / 鼓点</button>
+        <button id="turn" type="button" disabled>↻ 转身</button>
+        <button id="ask" type="button" disabled>知识冒险</button>
+        <button id="free" type="button" disabled>自由演奏</button>
+        <span id="score">音符 0 · 知识 0/5</span>
+      </div>
 
-    <footer>
-      四个动物分别对应颈椎、胸椎、腰椎、骶骨。身体动作驱动演奏，举手选择答题选项。摄像头画面在本机处理。
-      <br />
-      四段彩线由头、肩、髋等体表关键点推算，用于示意游戏区域。动作舒适即可。
-      <span id="stage-error" class="error" role="status"></span>
-      <span id="error" class="error" role="status"></span>
-    </footer>
+      <div class="animal-count">动物单元：颈椎 7 · 胸椎 12 · 腰椎 5 · 骶骨 5（整体联动）</div>
+
+      <section class="mix">
+        <h2>THE SPINE PARTS / 四段脊柱声部</h2>
+        <div class="tracks" id="tracks"></div>
+        <h2>THE SCORE / 身体乐谱</h2>
+        <div class="scorepaper" id="musicpaper">𝄞　 ·　 ·　 ·　 ·</div>
+      </section>
+
+      <footer>
+        四个动物分别对应颈椎、胸椎、腰椎、骶骨。身体动作驱动演奏，举手选择答题选项。摄像头画面在本机处理。
+        <br />
+        四段彩线由头、肩、髋等体表关键点推算，用于示意游戏区域。动作舒适即可。
+        <span id="stage-error" class="error" role="status"></span>
+        <span id="error" class="error" role="status"></span>
+      </footer>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

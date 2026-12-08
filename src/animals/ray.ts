@@ -4,7 +4,7 @@ import { eye, oval, profile, smile, tube } from './mesh';
 const LAVENDER = '#b69ad8';
 const BELLY = '#f4e1e8';
 
-export function createRay() {
+export function createRay({ sleepingEyes = false } = {}) {
   const group = new Group();
 
   const wings = new Shape();
@@ -30,8 +30,8 @@ export function createRay() {
   belly.closePath();
   profile(group, BELLY, belly, 0.331, 0.032, 0.016);
 
-  eye(group, -0.25, 0.10, 0.342);
-  eye(group, 0.25, 0.10, 0.342);
+  eye(group, -0.25, 0.10, 0.342, 0.047, sleepingEyes);
+  eye(group, 0.25, 0.10, 0.342, 0.047, sleepingEyes);
   smile(group, 0, 0.035, 0.35, 0.15);
 
   const largerSpot = oval(group, '#dfc9ed', [0.32, 0.38, 0.325], [0.13, 0.060, 0.014]);
