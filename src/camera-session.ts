@@ -7,7 +7,7 @@ interface CameraElements {
 }
 
 interface CameraSceneHandlers extends Partial<Pick<CameraOptions,
-  'onPose' | 'isQuizActive' | 'onQuizAnswer' | 'onMotion' | 'onSilence'
+  'onPose' | 'onHands' | 'onHandStatus' | 'isQuizActive' | 'onQuizAnswer' | 'onMotion' | 'onSilence'
 >> {
   onStart?(): void;
   onReady?(ready: boolean): void;
@@ -45,6 +45,8 @@ export function createCameraSession({ preview, action, error }: CameraElements) 
       if (status.textContent !== text) status.textContent = text;
     },
     onPose: (points, timestamp, world) => handlers?.onPose?.(points, timestamp, world),
+    onHands: (hands, timestamp) => handlers?.onHands?.(hands, timestamp),
+    onHandStatus: (message) => handlers?.onHandStatus?.(message),
     isQuizActive: () => handlers?.isQuizActive?.() ?? false,
     onQuizAnswer: (choice) => handlers?.onQuizAnswer?.(choice),
     onMotion: (frame) => handlers?.onMotion?.(frame),
@@ -80,17 +82,20 @@ export function createCameraSession({ preview, action, error }: CameraElements) 
       if (request !== revision) return;
       markStopped();
       const message = failure instanceof Error ? failure.message : String(failure);
-      error.textContent = `${message}。仍可用按键演奏。`;
+      const fallback = handlers?.onHands ? '仍可点击选择乐器。' : '仍可用按键演奏。';
+      error.textContent = `${message}。${fallback}`;
     }
   });
 
   function bind(sceneHandlers: CameraSceneHandlers) {
     handlers = sceneHandlers;
+    camera.setHandMode(Boolean(sceneHandlers.onHands));
     action.disabled = false;
     sceneHandlers.onReady?.(state === 'active');
     return () => {
       if (handlers !== sceneHandlers) return;
       handlers = null;
+      camera.setHandMode(false);
       action.disabled = true;
     };
   }

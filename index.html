@@ -31,6 +31,15 @@
     </div>
 
     <div id="area-debug">
+      <section class="mix scene-switcher" aria-labelledby="debug-scene-label">
+        <label id="debug-scene-label" for="debug-scene">场景切换</label>
+        <select id="debug-scene" aria-controls="area-game" disabled></select>
+        <div class="scene-switcher__steps">
+          <button id="debug-scene-previous" type="button" aria-controls="area-game" disabled>上一个</button>
+          <button id="debug-scene-next" type="button" aria-controls="area-game" disabled>下一个</button>
+        </div>
+      </section>
+
       <section class="mix">
         <h2>四段独立调音 / DRAG TO PLAY</h2>
         <div id="sliders"></div>

@@ -4,6 +4,7 @@ import { createGiraffe } from '../../animals/giraffe';
 import { createRay } from '../../animals/ray';
 import { createSloth } from '../../animals/sloth';
 import type { CameraSession } from '../../camera-session';
+import { createArmRaise } from '../../pose-gestures';
 import type { GameScene, SceneAreas } from '../../scene';
 import './style.css';
 
@@ -14,9 +15,6 @@ const ANIMALS = [
   { name: 'elephant', create: createElephant, yaw: -0.17, tilt: 0.15 },
 ];
 
-const ARM_LANDMARKS = [[11, 15], [12, 16]] as const;
-const RAISED_ARM_HOLD_MS = 400;
-const MAX_POSE_GAP_MS = 250;
 const FLIGHT_DURATION_MS = 940;
 const FLIGHT_STAGGER_MS = 115;
 
@@ -205,13 +203,7 @@ export function createStartScene(
       const mountedScene = sceneElement;
       const startButton = sceneElement.querySelector<HTMLButtonElement>('#start-game')!;
       let started = false;
-      let raisedAt: number | undefined;
-      let lastRaisedFrame: number | undefined;
-
-      function resetGesture() {
-        raisedAt = undefined;
-        lastRaisedFrame = undefined;
-      }
+      const armRaise = createArmRaise();
 
       function start() {
         if (started || sceneElement !== mountedScene) return;
@@ -222,24 +214,9 @@ export function createStartScene(
       startButton.addEventListener('click', start);
       const unbind = camera.bind({
         onStart: onEnableCamera,
-        onStop: resetGesture,
+        onStop: armRaise.reset,
         onPose(points, timestamp) {
-          if (started) return;
-          const armRaised = points && ARM_LANDMARKS.some(([shoulderIndex, wristIndex]) => {
-            const shoulder = points[shoulderIndex];
-            const wrist = points[wristIndex];
-            return shoulder && wrist && shoulder.visibility >= 0.5 && wrist.visibility >= 0.5
-              && wrist.y < shoulder.y - 0.065;
-          });
-          if (!armRaised) {
-            resetGesture();
-            return;
-          }
-          if (raisedAt === undefined || lastRaisedFrame === undefined || timestamp - lastRaisedFrame > MAX_POSE_GAP_MS) {
-            raisedAt = timestamp;
-          }
-          lastRaisedFrame = timestamp;
-          if (timestamp - raisedAt >= RAISED_ARM_HOLD_MS) queueMicrotask(start);
+          if (!started && armRaise.update(points, timestamp)) queueMicrotask(start);
         },
       });
       disposeControls = () => {

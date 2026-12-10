@@ -8,14 +8,29 @@
   padding: clamp(18px, 2.8vw, 36px);
 }
 
-:where(.performance-scene) #back-to-start {
-  display: block;
-  min-height: 34px;
+:where(.performance-scene) .wake-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-top: 8px;
+}
+
+:where(.performance-scene) .wake-actions button {
+  min-height: 34px;
   padding: 5px 10px;
   border-radius: 999px;
   font-size: 12px;
   white-space: nowrap;
+}
+
+:where(.performance-scene) #enter-shop {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+}
+
+:where(.performance-scene) #enter-shop:hover {
+  background: var(--brand-hover);
 }
 
 :where(.performance-scene) #quiz button {

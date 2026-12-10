@@ -1,9 +1,11 @@
-import type { Landmark, NormalizedLandmark, PoseLandmarker } from 'spine-opera-mediapipe';
+import type { HandLandmarker, Landmark, NormalizedLandmark, PoseLandmarker } from 'spine-opera-mediapipe';
 import simdLoader from 'spine-opera-mediapipe-wasm/vision_wasm_internal.js?url&no-inline';
 import simdBinary from 'spine-opera-mediapipe-wasm/vision_wasm_internal.wasm?url&no-inline';
 import basicLoader from 'spine-opera-mediapipe-wasm/vision_wasm_nosimd_internal.js?url&no-inline';
 import basicBinary from 'spine-opera-mediapipe-wasm/vision_wasm_nosimd_internal.wasm?url&no-inline';
-import modelAssetPath from './assets/pose-landmarker-lite.task?url';
+import poseModelUrl from './assets/pose-landmarker-lite.task?url';
+import handModelUrl from './assets/hand-landmarker.task?url';
+import { createHandInput, drawHands, type HandInput } from './hand-input';
 
 type VoiceValues = [number, number, number, number];
 type Features = [
@@ -35,6 +37,8 @@ export interface CameraOptions {
     timestamp: number,
     world: readonly Landmark[] | undefined,
   ): void;
+  onHands?(hands: readonly HandInput[], timestamp: number): void;
+  onHandStatus?(message: string): void;
   isQuizActive(): boolean;
   onQuizAnswer(choice: 0 | 1): void;
   onMotion(frame: MotionFrame): void;
@@ -249,12 +253,29 @@ function motionFrame(delta: Features, movement: Features, timeStep: number): Mot
   };
 }
 
+function visionFiles(simd: boolean) {
+  return {
+    wasmLoaderPath: simd ? simdLoader : basicLoader,
+    wasmBinaryPath: simd ? simdBinary : basicBinary,
+  };
+}
+
 export function createCamera(options: CameraOptions) {
-  const { video, canvas, setStatus, onPose, isQuizActive, onQuizAnswer, onMotion, onSilence, onDisconnect } = options;
+  const {
+    video, canvas, setStatus, onPose, onHands, onHandStatus,
+    isQuizActive, onQuizAnswer, onMotion, onSilence, onDisconnect,
+  } = options;
   const context = canvas.getContext('2d');
+  const handInput = createHandInput();
   let detector: PoseLandmarker | null = null;
+  let hands: HandLandmarker | null = null;
+  let handMode = false;
+  let handsRequested = false;
+  let handRevision = 0;
+  let lastHandStatus = '';
   let stream: MediaStream | null = null;
   let pending: Promise<void> | null = null;
+  let pendingPose: Promise<void> | null = null;
   let frameId: number | null = null;
   let session = 0;
   let lastVideoTime = -1;
@@ -269,9 +290,36 @@ export function createCamera(options: CameraOptions) {
     previousTime = 0;
   }
 
+  function setHandStatus(message: string) {
+    if (message === lastHandStatus) return;
+    lastHandStatus = message;
+    setStatus(message);
+    onHandStatus?.(message);
+  }
+
+  function releaseHands() {
+    handRevision++;
+    handsRequested = false;
+    lastHandStatus = '';
+    handInput.reset();
+    hands?.close();
+    hands = null;
+  }
+
+  function setHandMode(enabled: boolean) {
+    if (enabled === handMode) return;
+    handMode = enabled;
+    if (!enabled) releaseHands();
+    heldFrames = 0;
+    lastVideoTime = -1;
+    recalibrate();
+    context?.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
   function stop() {
     session++;
     pending = null;
+    pendingPose = null;
     if (frameId !== null) cancelAnimationFrame(frameId);
     frameId = null;
     for (const track of stream?.getTracks() ?? []) track.stop();
@@ -279,6 +327,7 @@ export function createCamera(options: CameraOptions) {
     video.srcObject = null;
     detector?.close();
     detector = null;
+    releaseHands();
     lastVideoTime = -1;
     heldFrames = 0;
     recalibrate();
@@ -286,20 +335,83 @@ export function createCamera(options: CameraOptions) {
     onSilence();
   }
 
-  function drawFrame(timestamp: number) {
-    if (!detector || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || video.currentTime === lastVideoTime) {
+  async function createPoseDetector(revision: number) {
+    const { FilesetResolver, PoseLandmarker } = await import('spine-opera-mediapipe');
+    const simd = await FilesetResolver.isSimdSupported();
+    if (revision !== session) return;
+    const instance = await PoseLandmarker.createFromOptions(visionFiles(simd), {
+      baseOptions: { modelAssetPath: poseModelUrl }, runningMode: 'VIDEO', numPoses: 1,
+    }).catch((error: unknown) => {
+      if (error instanceof Event) throw new Error('姿态识别加载脚本无法读取', { cause: error });
+      throw error;
+    });
+    if (revision !== session) {
+      instance.close();
       return;
     }
-    lastVideoTime = video.currentTime;
-    const result = detector.detectForVideo(video, timestamp);
+    detector = instance;
+  }
+
+  function loadPoseDetector(revision: number) {
+    if (detector) return Promise.resolve();
+    pendingPose ??= createPoseDetector(revision).finally(() => {
+      if (revision === session) pendingPose = null;
+    });
+    return pendingPose;
+  }
+
+  async function requestHandDetector() {
+    handsRequested = true;
+    const request = handRevision;
+    setHandStatus('加载手部识别…');
+    try {
+      const { FilesetResolver, HandLandmarker } = await import('spine-opera-mediapipe');
+      const simd = await FilesetResolver.isSimdSupported();
+      if (request !== handRevision) return;
+      const instance = await HandLandmarker.createFromOptions(visionFiles(simd), {
+        baseOptions: { modelAssetPath: handModelUrl }, runningMode: 'VIDEO', numHands: 2,
+      });
+      if (request !== handRevision) {
+        instance.close();
+        return;
+      }
+      hands = instance;
+    } catch (failure) {
+      if (request !== handRevision) return;
+      console.error('Hand recognition could not start.', failure);
+      setHandStatus('手部识别暂不可用，可点击乐器选择。');
+    }
+  }
+
+  function drawHandFrame(timestamp: number) {
+    if (!hands) {
+      if (!handsRequested) void requestHandDetector();
+      return;
+    }
+    try {
+      const result = hands.detectForVideo(video, timestamp);
+      const inputs = handInput.update(result, timestamp);
+      if (context) drawHands(context, result.landmarks);
+      setHandStatus(inputs.length ? '手部识别已连接' : '请将手伸入画面');
+      onHands?.(inputs, timestamp);
+    } catch (failure) {
+      console.error('Hand recognition interrupted.', failure);
+      releaseHands();
+      handsRequested = true;
+      setHandStatus('手部识别暂不可用，可点击乐器选择。');
+      onHands?.([], timestamp);
+    }
+  }
+
+  function drawPoseFrame(instance: PoseLandmarker, timestamp: number) {
+    const result = instance.detectForVideo(video, timestamp);
     const points = result.landmarks[0];
     const world = result.worldLandmarks[0];
-    context?.clearRect(0, 0, canvas.width, canvas.height);
     if (points && context) drawBones(context, points);
 
     const revision = session;
     onPose?.(points, timestamp, world);
-    if (revision !== session) return;
+    if (revision !== session || handMode) return;
 
     const anchors = points && bodyAnchors(points);
     if (!points || !anchors) {
@@ -337,6 +449,29 @@ export function createCamera(options: CameraOptions) {
     onMotion(frame);
   }
 
+  function drawFrame(timestamp: number) {
+    if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || video.currentTime === lastVideoTime) return;
+    lastVideoTime = video.currentTime;
+    context?.clearRect(0, 0, canvas.width, canvas.height);
+    if (handMode) {
+      drawHandFrame(timestamp);
+    } else if (detector) {
+      drawPoseFrame(detector, timestamp);
+    } else if (!pendingPose) {
+      const revision = session;
+      setStatus('加载识别模型…');
+      void loadPoseDetector(revision).catch((failure) => handlePoseFailure(revision, failure));
+    }
+  }
+
+  function handlePoseFailure(revision: number, error: unknown) {
+    if (revision !== session) return;
+    console.error('Spine Opera pose detection failed.', error);
+    stop();
+    setStatus('识别中断');
+    onDisconnect?.();
+  }
+
   function track(timestamp: number) {
     const revision = session;
     frameId = null;
@@ -344,11 +479,7 @@ export function createCamera(options: CameraOptions) {
       drawFrame(timestamp);
       if (revision === session) frameId = requestAnimationFrame(track);
     } catch (error) {
-      if (revision !== session) return;
-      console.error('Spine Opera pose detection failed.', error);
-      stop();
-      setStatus('识别中断');
-      onDisconnect?.();
+      handlePoseFailure(revision, error);
     }
   }
 
@@ -373,29 +504,14 @@ export function createCamera(options: CameraOptions) {
     await video.play();
     if (revision !== session) return;
 
-    const { FilesetResolver, PoseLandmarker } = await import('spine-opera-mediapipe');
-    const simd = await FilesetResolver.isSimdSupported();
+    if (!handMode) await loadPoseDetector(revision);
     if (revision !== session) return;
-    const instance = await PoseLandmarker.createFromOptions(
-      { wasmLoaderPath: simd ? simdLoader : basicLoader, wasmBinaryPath: simd ? simdBinary : basicBinary },
-      { baseOptions: { modelAssetPath }, runningMode: 'VIDEO', numPoses: 1 },
-    ).catch((error: unknown) => {
-      if (error instanceof Event) {
-        throw new Error('姿态识别加载脚本无法读取', { cause: error });
-      }
-      throw error;
-    });
-    if (revision !== session) {
-      instance.close();
-      return;
-    }
-    detector = instance;
     frameId = requestAnimationFrame(track);
   }
 
   function start() {
-    if (detector) return Promise.resolve();
     if (pending) return pending;
+    if (stream) return Promise.resolve();
     const revision = ++session;
     pending = connect(revision).catch((error: unknown) => {
       if (revision !== session) return;
@@ -408,5 +524,5 @@ export function createCamera(options: CameraOptions) {
     return pending;
   }
 
-  return { start, recalibrate, stop };
+  return { start, recalibrate, stop, setHandMode };
 }

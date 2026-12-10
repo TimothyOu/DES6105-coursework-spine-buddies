@@ -30,9 +30,11 @@ pnpm preview
 
 ## Spine Opera
 
-运行 `pnpm dev` 后打开 [Spine Opera](http://localhost:46105/)。`src/main.ts` 将 `#area-game`、`#area-side` 和 `#area-debug` 传给场景。开始场景位于 `src/scenes/start/index.ts`，从 [参考 HTML](references/spine_opera_motion.html) 迁移的演奏场景位于 `src/scenes/performance/index.ts`。进入演奏后，实时数据出现在侧栏，调试控件随之启用。摄像头画面和姿态叠层显示在 `#camera-preview`，退出演奏时会关闭摄像头。
+运行 `pnpm dev` 后打开 [Spine Opera](http://localhost:46105/)。`src/main.ts` 将 `#area-game`、`#area-side` 和 `#area-debug` 传给场景。开始场景位于 `src/scenes/start/index.ts`，从 [参考 HTML](references/spine_opera_motion.html) 迁移的演奏场景位于 `src/scenes/performance/index.ts`。进入演奏后，实时数据出现在侧栏，调试控件随之启用。摄像头画面和识别叠层显示在 `#camera-preview`，返回开始页时会关闭摄像头。
 
 进入演奏时，四只动物都在沉睡。开启摄像头后，面向镜头做动作。点头唤醒树懒，扩胸唤醒长颈鹿，扭腰唤醒大象，微蹲或重心转移唤醒鳐鱼。唤醒判定观察最近约半秒内的变化，例如微蹲时的骨盆下降和扭腰时的肩髋相对转角变化。唤醒的动物会响应体感演奏。侧栏的「唤醒阈值」显示近期测算值、判定状态和可调阈值。
+
+四只动物都醒后，再抬手或点击「选乐器」进入 `src/scenes/shop/index.ts`。移动手掌可高亮乐器，先张开手再抓握可将它加入选择，可以依次选择多件。也可点击乐器或用键盘切换选定状态。乐器插画取自 [乐器间参考图](references/shop.svg)。
 
 也可以使用弯曲和伸缩滑块、演奏按钮或数字键 1–4 调试。知识冒险支持点击、左右方向键和抬手选择。平衡指针反映舞台中动物脊柱的偏移量。
 
@@ -65,5 +67,6 @@ pnpm preview
 ## 资源来源
 
 - 姿态识别模型来自 Google MediaPipe。 [模型卡](https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Lite)
+- 乐器间的手部识别使用 Google MediaPipe Hand Landmarker。 [模型说明](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker#models)
 - 示例图来自 Google AI Edge 的官方 Web Demo。 [pose_model.png](https://github.com/google-ai-edge/mediapipe-samples-web/blob/main/public/pose_model.png)
 - MediaPipe SDK、模型和示例图使用 [Apache 2.0 许可证](public/third-party/Apache-2.0.txt)。

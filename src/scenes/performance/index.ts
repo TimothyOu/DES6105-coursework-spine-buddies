@@ -1,5 +1,6 @@
 import type { createAudio } from '../../audio';
 import type { CameraSession } from '../../camera-session';
+import { createArmRaise } from '../../pose-gestures';
 import type { GameScene, SceneAreas } from '../../scene';
 import { createStage } from '../../stage';
 import markup from './markup.html?raw';
@@ -123,6 +124,7 @@ export function createPerformanceScene(
   camera: CameraSession,
   audio: ReturnType<typeof createAudio>,
   onBack: () => void,
+  onShop: () => void,
 ): GameScene {
   const controls = createPageControls(areas.debug);
   const wakeThresholds: WakeThresholds = { ...DEFAULT_WAKE_THRESHOLDS };
@@ -142,7 +144,7 @@ export function createPerformanceScene(
       areas.side.append(sidePanel);
 
       try {
-        cleanup = mountPerformance(scene, sidePanel, controls, camera, audio, wakeThresholds, onBack);
+        cleanup = mountPerformance(scene, sidePanel, controls, camera, audio, wakeThresholds, onBack, onShop);
       } catch (error) {
         scene.remove();
         sidePanel.remove();
@@ -165,6 +167,7 @@ function mountPerformance(
   audio: ReturnType<typeof createAudio>,
   wakeThresholds: WakeThresholds,
   onBack: () => void,
+  onShop: () => void,
 ) {
   const events = new AbortController();
   const { signal } = events;
@@ -183,6 +186,7 @@ function mountPerformance(
   const recalibrateButton = selectElement<HTMLButtonElement>(sidePanel, '#recalibrate-camera');
   const move = select('#move');
   const startCue = move.textContent;
+  const shopButton = select<HTMLButtonElement>('#enter-shop');
   const needle = selectElement(sidePanel, '#needle');
   const balanceText = selectElement(sidePanel, '#balanceText');
   const quizPanel = select('#quiz');
@@ -198,6 +202,7 @@ function mountPerformance(
   const torsion: VoiceValues = [0, 0, 0, 0];
   const speed: VoiceValues = [0, 0, 0, 0];
   const awake = [false, false, false, false];
+  const shopGesture = createArmRaise(true);
   const wakeDetector = createWakeDetector(wakeThresholds);
   const wakeControls = mountWakeControls(selectElement<HTMLDetailsElement>(sidePanel, '#wake-thresholds'), wakeDetector, signal);
   const lastNote: VoiceValues = [-Infinity, -Infinity, -Infinity, -Infinity];
@@ -275,7 +280,7 @@ function mountPerformance(
     view.noteTimer = window.setTimeout(() => view.track.classList.remove('active'), 700);
     musicPaper.textContent = (`𝄞 ${musicPaper.textContent?.replace(/^𝄞 /, '') ?? ''} ${part.note}`).slice(-110);
     if (!muted) audio.play(index, stretch[index], flex[index]);
-    move.textContent = part.cue;
+    if (shopButton.hidden) move.textContent = part.cue;
   }
 
   function wakeAnimal(index: PartIndex) {
@@ -287,13 +292,23 @@ function mountPerformance(
     view.wakeState.textContent = '已唤醒';
     play(index);
     const totalAwake = awake.filter(Boolean).length;
-    move.textContent = `${PARTS[index].animal}醒了！已唤醒 ${totalAwake}/4`;
+    shopButton.hidden = totalAwake !== PART_INDICES.length;
+    if (shopButton.hidden) move.textContent = `${PARTS[index].animal}醒了！已唤醒 ${totalAwake}/4`;
+    else showWakeCue();
   }
 
   function showWakeCue() {
-    move.textContent = cameraReady
-      ? '试着轻轻点头、扩胸、扭腰、微蹲或转移重心。'
-      : startCue;
+    if (shopButton.hidden) {
+      move.textContent = cameraReady ? '试着轻轻点头、扩胸、扭腰、微蹲或转移重心。' : startCue;
+    } else {
+      move.textContent = cameraReady
+        ? '四只动物都醒了。放下手后再抬起，或点击「选乐器」。'
+        : '四只动物都醒了。点击「选乐器」。';
+    }
+  }
+
+  function openShop() {
+    if (!signal.aborted && !shopButton.hidden) onShop();
   }
 
   function renderQuiz() {
@@ -347,6 +362,7 @@ function mountPerformance(
 
   function restoreManualPose() {
     wakeDetector.reset();
+    shopGesture.reset();
     wakeControls.update(null);
     for (const index of PART_INDICES) {
       const { bend, extension } = partControls[index]!;
@@ -362,7 +378,7 @@ function mountPerformance(
     onReady(ready) {
       cameraReady = ready;
       recalibrateButton.disabled = !ready;
-      if (!awake.some(Boolean) && quizPanel.hidden) showWakeCue();
+      if ((!awake.some(Boolean) || !shopButton.hidden) && quizPanel.hidden) showWakeCue();
     },
     isQuizActive: () => !quizPanel.hidden,
     onQuizAnswer: answer,
@@ -370,6 +386,7 @@ function mountPerformance(
       if (!quizPanel.hidden) return;
       for (const index of wakeDetector.update(points, world, timestamp)) wakeAnimal(index);
       wakeControls.update(wakeDetector.getReadings());
+      if (!shopButton.hidden && shopGesture.update(points, timestamp)) queueMicrotask(openShop);
     },
     onMotion(frame) {
       for (const index of PART_INDICES) {
@@ -394,12 +411,15 @@ function mountPerformance(
   camera.recalibrate();
 
   select('#back-to-start').addEventListener('click', onBack, { signal });
+  shopButton.addEventListener('click', openShop, { signal });
 
   recalibrateButton.addEventListener('click', () => {
     camera.recalibrate();
     wakeDetector.reset();
+    shopGesture.reset();
     wakeControls.update(null, '等待新的动作数据');
-    move.textContent = '已清除动作历史，请再做一次动作。';
+    if (shopButton.hidden) move.textContent = '已清除动作历史，请再做一次动作。';
+    else showWakeCue();
   }, { signal });
 
   muteButton.addEventListener('click', () => {
@@ -432,6 +452,7 @@ function mountPerformance(
     correctAnswers = 0;
     questionIndex = 0;
     wakeDetector.reset();
+    shopGesture.reset();
     wakeControls.update(null, '问答期间暂停测算');
     silence();
     renderQuiz();
@@ -441,11 +462,11 @@ function mountPerformance(
     clearTimeout(questionTimer);
     quizPanel.hidden = true;
     wakeControls.update(null, cameraReady ? '等待姿态数据' : undefined);
-    if (!awake.every(Boolean)) showWakeCue();
+    showWakeCue();
   }, { signal });
 
   window.addEventListener('keydown', (event) => {
-    if (event.target instanceof HTMLInputElement) return;
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return;
     const index = PART_INDICES[['1', '2', '3', '4'].indexOf(event.key)];
     if (index !== undefined) play(index);
     if (event.key === 'ArrowLeft') answer(0);

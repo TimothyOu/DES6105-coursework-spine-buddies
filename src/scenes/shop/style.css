@@ -1,0 +1,334 @@
+.shop-scene {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  color: #623249;
+  background: linear-gradient(#fddbdb 53%, #f9ced0);
+}
+
+.shop-art {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.shop-clouds {
+  inset: 17% 0 auto;
+  width: 100%;
+  height: 28%;
+  object-fit: fill;
+}
+
+.shop-awning {
+  top: 9%;
+  left: 10%;
+  width: 80%;
+  height: 19%;
+  object-fit: fill;
+}
+
+.shop-keeper {
+  bottom: 7%;
+  left: 0.6%;
+  width: 29%;
+  height: 63%;
+  object-fit: contain;
+  object-position: bottom;
+}
+
+.shop-bell {
+  right: 1%;
+  bottom: 7%;
+  width: 15%;
+  height: 63%;
+  object-fit: contain;
+  object-position: right bottom;
+}
+
+.shop-greeting {
+  position: absolute;
+  top: 14%;
+  left: 3%;
+  max-width: 28%;
+  margin: 0;
+  padding: 0.32em 0.7em 0.42em;
+  border-radius: 0.85em;
+  background: #fff8eb;
+  font-family: "Dymon ShouXieTi", var(--round-font);
+  font-size: clamp(17px, 3.1cqw, 36px);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.shop-greeting::after {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 34%;
+  width: 0;
+  height: 0;
+  border-inline: 0.34em solid transparent;
+  border-top: 0.4em solid #fff8eb;
+  content: "";
+}
+
+.shop-scene #shop-back {
+  position: absolute;
+  z-index: 2;
+  top: 2.5%;
+  right: 2%;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: #68354d;
+  font-size: 12px;
+}
+
+.shop-display {
+  position: absolute;
+  z-index: 1;
+  top: 27%;
+  right: 12%;
+  bottom: 7%;
+  left: 31%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(5px, 1.3cqh, 10px);
+  padding: clamp(14px, 3.8cqh, 27px) clamp(8px, 1.3cqw, 18px) clamp(6px, 1.7cqh, 13px);
+  border: clamp(4px, 0.7cqw, 8px) solid #fff4e5;
+  border-radius: clamp(18px, 3.2cqw, 36px);
+  background: #fbd7d8;
+}
+
+.shop-display h2 {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: clamp(82px, 13.5cqw, 180px);
+  margin: 0;
+  padding: 0.22em 0.5em 0.25em;
+  transform: translate(-50%, -59%);
+  border: clamp(3px, 0.4cqw, 5px) solid #fff4e5;
+  border-radius: 999px;
+  background: #f7b1b7;
+  color: #784159;
+  font-family: "Dymon ShouXieTi", var(--round-font);
+  font-size: clamp(19px, 2.4cqw, 31px);
+  font-weight: 400;
+  line-height: 1;
+  text-align: center;
+}
+
+.shop-display #shop-instructions {
+  margin: 0;
+  padding-top: 2px;
+  font-size: clamp(11px, 1.3cqw, 15px);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.shop-instruments {
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 1.05cqw, 14px);
+}
+
+.shop-scene .shop-instrument {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(4px, 0.7cqw, 10px);
+  border: 2px solid #fffaf1;
+  border-radius: clamp(12px, 2.1cqw, 26px);
+  background: linear-gradient(#fffaf2, #fff1ea);
+  color: #67364d;
+  touch-action: manipulation;
+  box-shadow: 0 2px 2px #af526017;
+  transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease;
+}
+
+.shop-instrument img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.shop-instrument-name {
+  width: 100%;
+  padding: 0.23em 0.15em;
+  border-radius: 0.45em;
+  background: #f9c4c7;
+  color: #6c344d;
+  font-size: clamp(12px, 1.5cqw, 17px);
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.shop-scene .shop-instrument:is(:hover, :focus-visible, [data-hovered="true"], [data-previewed="true"]) {
+  border-color: #d38e4b;
+  background: #fff5d8;
+  box-shadow: 0 0 0 2px #ffeabe;
+}
+
+.shop-instrument[aria-pressed="false"]:is(:hover, :focus-visible, [data-hovered="true"], [data-previewed="true"]) {
+  z-index: 1;
+}
+
+.shop-knowledge {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  width: calc(100% + 6px);
+  padding: clamp(6px, 1cqw, 12px);
+  translate: -50% 8px;
+  visibility: hidden;
+  border: 1px solid #e3a9a8;
+  border-radius: clamp(9px, 1.3cqw, 15px);
+  background: #fff9ed;
+  color: #5f3147;
+  box-shadow: 0 4px 10px #80445a2a;
+  font-size: clamp(12px, 1.5cqw, 16px);
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: start;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  pointer-events: none;
+  transition: translate 160ms ease, opacity 160ms ease, visibility 160ms;
+}
+
+.shop-knowledge::after {
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 7px);
+  border-inline: 7px solid transparent;
+  border-top: 7px solid #fff9ed;
+  content: "";
+}
+
+.shop-instrument[aria-pressed="false"]:is(:hover, :focus-visible, [data-hovered="true"], [data-previewed="true"]) .shop-knowledge {
+  translate: -50% 0;
+  visibility: visible;
+  opacity: 1;
+}
+
+.shop-scene .shop-instrument[aria-pressed="true"] {
+  border-color: #ac3f67;
+  background: #ffe3eb;
+}
+
+.shop-scene .shop-instrument[aria-pressed="true"][data-hovered="true"] {
+  box-shadow: 0 0 0 2px #d38e4b;
+}
+
+.shop-instrument[aria-pressed="true"] .shop-instrument-name {
+  background: #a92554;
+  color: #fff;
+}
+
+.shop-selected-mark {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: none;
+  place-items: center;
+  width: clamp(16px, 2.2cqw, 25px);
+  aspect-ratio: 1;
+  border-radius: 100%;
+  background: #a92554;
+  color: #fff;
+  font-size: clamp(11px, 1.5cqw, 16px);
+  line-height: 1;
+}
+
+.shop-instrument[aria-pressed="true"] .shop-selected-mark {
+  display: grid;
+}
+
+.shop-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1px 8px;
+  padding-inline: 3px;
+  color: #67364d;
+  font-size: clamp(11px, 1.15cqw, 14px);
+  line-height: 1.3;
+}
+
+#shop-selection {
+  margin-inline-start: auto;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+#shop-sound-retry {
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: inherit;
+}
+
+@container (max-aspect-ratio: 4 / 3) {
+  .shop-clouds {
+    top: 15%;
+    height: 25%;
+  }
+
+  .shop-awning {
+    top: 9%;
+    left: -5%;
+    width: 110%;
+    height: 13%;
+  }
+
+  .shop-greeting {
+    top: 12%;
+    left: 29%;
+    max-width: none;
+    font-size: clamp(18px, 4.4cqw, 29px);
+  }
+
+  .shop-keeper {
+    top: 4%;
+    bottom: auto;
+    left: 3%;
+    width: 26%;
+    height: 23%;
+  }
+
+  .shop-bell {
+    top: 13%;
+    right: 3%;
+    bottom: auto;
+    width: 11%;
+    height: 16%;
+  }
+
+  .shop-display {
+    top: 29%;
+    right: 3.5%;
+    bottom: 4%;
+    left: 3.5%;
+    padding-top: 20px;
+  }
+
+  .shop-instruments {
+    gap: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-scene .shop-instrument,
+  .shop-knowledge {
+    transition: none;
+  }
+}
